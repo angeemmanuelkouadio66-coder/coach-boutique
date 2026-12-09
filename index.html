@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coach — Sacs et accessoires</title>
+<meta name="description" content="Sacs et accessoires de qualité. Commandez facilement sur WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <button id="menuBtn" class="icon" aria-label="Menu">☰</button>
+  <a class="logo" href="#">Coach</a>
+  <button id="cartBtn" class="icon" aria-label="Panier">Panier <span id="count">0</span></button>
+</header>
+
+<nav id="menu" class="menu" aria-label="Menu">
+  <a href="#collection">Collection</a>
+  <a href="#collection" data-cat="sacs">Sacs</a>
+  <a href="#collection" data-cat="accessoires">Accessoires</a>
+  <a href="#confiance">Nos engagements</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-text">
+    <p class="kicker">Nouvelle collection</p>
+    <h1>Élégance au quotidien</h1>
+    <p>Des sacs et accessoires choisis avec soin, pour toutes les occasions.</p>
+    <a class="btn" href="#collection">Découvrir la collection</a>
+  </div>
+</section>
+
+<section id="confiance" class="trust">
+  <div><b>Livraison</b><span>Par commune à Abidjan</span></div>
+  <div><b>Commande</b><span>Simple, directement sur WhatsApp</span></div>
+  <div><b>Conseil</b><span>Une question ? On vous répond</span></div>
+  <div><b>Boutique</b><span>Cocody Angré 22e</span></div>
+</section>
+
+<main id="collection" class="shop">
+  <h2>La collection</h2>
+  <div class="filters">
+    <button class="cat on" data-cat="tous">Tous</button>
+    <button class="cat" data-cat="sacs">Sacs</button>
+    <button class="cat" data-cat="accessoires">Accessoires</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<section id="contact" class="contact">
+  <h2>Contact</h2>
+  <p>Cocody Angré 22e, Abidjan</p>
+  <a class="btn" id="wa" href="#" target="_blank" rel="noopener">Nous écrire sur WhatsApp</a>
+</section>
+
+<footer>
+  <p>© 2026 Coach · Tous droits réservés</p>
+</footer>
+
+<div id="over"></div>
+<aside id="drawer" class="drawer" aria-label="Panier">
+  <div class="drawer-top"><b>Mon panier</b><button id="closeCart" class="icon" aria-label="Fermer">✕</button></div>
+  <div id="cartList"></div>
+  <div class="drawer-bottom">
+    <div id="total"></div>
+    <button id="orderBtn" class="btn full">Commander sur WhatsApp</button>
+  </div>
+</aside>
+
+<script src="script.js"></script>
+</body>
+</html>
