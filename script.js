@@ -1,24 +1,58 @@
+
 /* ===== RÉGLAGES : à modifier ici ===== */
-const BRAND = "Coach";
+const BRAND = "Coach Boutique";
 const WHATSAPP = "225XXXXXXXXXX"; // numéro avec indicatif, sans + ni espaces
+const SITE = "https://angeemmanuelkouadio66-coder.github.io/coach-boutique/";
+
 const PRODUITS = [
-  {id:"sac-1", nom:"Sac cabas cuir", prix:85000, cat:"sacs", photo:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600", couleurs:"Noir, Brun"},
-  {id:"sac-2", nom:"Petit sac bandoulière", prix:55000, cat:"sacs", photo:"https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=600", couleurs:"Beige, Noir"},
-  {id:"acc-1", nom:"Ceinture cuir", prix:25000, cat:"accessoires", photo:"https://images.unsplash.com/photo-1624222247344-550fb60583dc?w=600", couleurs:"Noir, Marron"},
-  {id:"acc-2", nom:"Porte-cartes", prix:15000, cat:"accessoires", photo:"https://images.unsplash.com/photo-1627123424574-724758594e93?w=600", couleurs:"Noir, Brun"}
+  {id:"sac-1", nom:"Sac cabas cuir", prix:85000, cat:"sacs", couleurs:"Noir, Brun", photo:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=800"},
+  {id:"sac-2", nom:"Petit sac bandoulière", prix:55000, cat:"sacs", couleurs:"Beige, Noir", photo:"https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=800"},
+  {id:"acc-1", nom:"Ceinture cuir", prix:25000, cat:"accessoires", couleurs:"Noir, Marron", photo:"https://images.unsplash.com/photo-1624222247344-550fb60583dc?w=800"},
+  {id:"acc-2", nom:"Porte-cartes", prix:15000, cat:"accessoires", couleurs:"Noir, Brun", photo:"https://images.unsplash.com/photo-1627123424574-724758594e93?w=800"}
+];
+
+const SLIDES = [
+  {kick:"Nouvelle collection", titre:"Élégance au quotidien", texte:"Des sacs et accessoires choisis avec soin.", btn:"Découvrir", lien:"#collection", photo:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=1600"},
+  {kick:"Accessoires", titre:"Les détails qui comptent", texte:"Ceintures et porte-cartes en cuir.", btn:"Voir les accessoires", lien:"#accessoires", photo:"https://images.unsplash.com/photo-1624222247344-550fb60583dc?w=1600"},
+  {kick:"Livraison", titre:"Commande simple", texte:"Livraison à Abidjan, commande sur WhatsApp.", btn:"Comment commander", lien:"#contact", photo:"https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=1600"}
 ];
 /* ==================================== */
 
 const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
 const money = n => n.toLocaleString("fr-FR") + " FCFA";
-const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let cat = "tous", cart = {};
-try { cart = JSON.parse(localStorage.getItem("cart_" + BRAND) || "{}"); } catch(e) {}
-const save = () => { try { localStorage.setItem("cart_" + BRAND, JSON.stringify(cart)); } catch(e) {} };
-const lignes = () => Object.keys(cart).map(id => ({p: PRODUITS.find(x => x.id === id), q: cart[id]})).filter(l => l.p);
-const total = () => lignes().reduce((s, l) => s + l.p.prix * l.q, 0);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const wa = txt => "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(txt);
 
+let cat = "tous", cart = {}, slide = 0, timer, x0 = null;
+try { cart = JSON.parse(localStorage.getItem("cart_coach") || "{}"); } catch(e) {}
+const save = () => { try { localStorage.setItem("cart_coach", JSON.stringify(cart)); } catch(e) {} };
+const lignes = () => Object.keys(cart).map(id => ({p: PRODUITS.find(x => x.id === id), q: cart[id]})).filter(l => l.p);
+const total = () => lignes().reduce((s, l) => s + l.p.prix * l.q, 0);
+
+/* ---- Thème clair / sombre ---- */
+function appliquerTheme(t){
+  if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
+  else document.documentElement.removeAttribute("data-theme");
+  $("#themeLabel").textContent = t === "dark" ? "Mode sombre : activé" : "Mode clair : activé";
+  try { localStorage.setItem("theme_coach", t); } catch(e) {}
+}
+
+/* ---- Bannière ---- */
+function construireBanniere(){
+  $("#slides").innerHTML = SLIDES.map(s => `<div class="slide"><img src="${esc(s.photo)}" alt=""><div class="txt"><div class="kick">${esc(s.kick)}</div><h2>${esc(s.titre)}</h2><p>${esc(s.texte)}</p><a class="btn" href="${esc(s.lien)}">${esc(s.btn)}</a></div></div>`).join("");
+  $("#dots").innerHTML = SLIDES.map((_, i) => `<button aria-label="Image ${i+1}"></button>`).join("");
+  aller(0);
+  demarrer();
+}
+function aller(i){
+  slide = (i + SLIDES.length) % SLIDES.length;
+  $("#slides").style.transform = "translateX(-" + (slide * 100) + "%)";
+  $$("#dots button").forEach((b, j) => b.classList.toggle("on", j === slide));
+}
+function demarrer(){ clearInterval(timer); timer = setInterval(() => aller(slide + 1), 5000); }
+
+/* ---- Produits ---- */
 function carte(p){
   return `<article class="card"><div class="pic"><img src="${esc(p.photo)}" alt="${esc(p.nom)}" loading="lazy"></div>`
    + `<h3>${esc(p.nom)}</h3><div class="price">${money(p.prix)}</div>`
@@ -26,9 +60,17 @@ function carte(p){
    + `<button class="add" data-id="${esc(p.id)}">Ajouter au panier</button></article>`;
 }
 function rendreGrille(){
-  const L = PRODUITS.filter(p => cat === "tous" || p.cat === cat);
-  $("#grid").innerHTML = L.map(carte).join("");
+  const q = $("#search").value.trim().toLowerCase();
+  const L = PRODUITS.filter(p => (cat === "tous" || p.cat === cat) && p.nom.toLowerCase().includes(q));
+  $("#grid").innerHTML = L.length ? L.map(carte).join("") : '<p class="empty">Aucun article trouvé.</p>';
 }
+function setCat(c){
+  cat = c;
+  $$(".chip").forEach(x => x.classList.toggle("on", x.dataset.cat === c));
+  rendreGrille();
+}
+
+/* ---- Panier ---- */
 function rendrePanier(){
   const L = lignes();
   $("#cartList").innerHTML = L.length
@@ -48,30 +90,62 @@ function toast(t){
   clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), 1500);
 }
 
+/* ---- Événements ---- */
 document.addEventListener("click", e => {
   const t = e.target;
   const add = t.closest(".add[data-id]");
-  if (add) { cart[add.dataset.id] = (cart[add.dataset.id] || 0) + 1; save(); maj(); toast("Ajouté au panier ✓"); return; }
+  if (add) {
+    cart[add.dataset.id] = (cart[add.dataset.id] || 0) + 1; save(); maj(); toast("Ajouté au panier ✓");
+    const b = $("#cartBtn"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
+    return;
+  }
   const d = t.closest("[data-d]");
   if (d) { const id = d.dataset.id; cart[id] = (cart[id] || 0) + Number(d.dataset.d); if (cart[id] <= 0) delete cart[id]; save(); maj(); return; }
-  const c = t.closest(".cat");
-  if (c) { cat = c.dataset.cat; document.querySelectorAll(".cat").forEach(x => x.classList.toggle("on", x === c)); rendreGrille(); return; }
-  const m = t.closest("#menu a");
-  if (m) { if (m.dataset.cat) { cat = m.dataset.cat; document.querySelectorAll(".cat").forEach(x => x.classList.toggle("on", x.dataset.cat === cat)); rendreGrille(); } document.body.classList.remove("menu"); return; }
-  if (t.closest("#menuBtn")) { document.body.classList.add("menu"); return; }
-  if (t.closest("#cartBtn")) { document.body.classList.add("cart"); rendrePanier(); return; }
-  if (t.closest("#closeCart") || t.id === "over") { document.body.classList.remove("cart", "menu"); return; }
+  const chip = t.closest(".chip");
+  if (chip) { setCat(chip.dataset.cat); return; }
+  const dot = t.closest("#dots button");
+  if (dot) { aller([...$$("#dots button")].indexOf(dot)); demarrer(); return; }
+  if (t.closest(".arrow.l")) { aller(slide - 1); demarrer(); return; }
+  if (t.closest(".arrow.r")) { aller(slide + 1); demarrer(); return; }
+  const lien = t.closest("#menu a");
+  if (lien) {
+    document.body.classList.remove("menu-open");
+    const c = lien.dataset.cat;
+    if (c) setCat(c);
+    return;
+  }
+  if (t.closest("#menuBtn")) { document.body.classList.add("menu-open"); return; }
+  if (t.closest("#cartBtn")) { document.body.classList.add("cart-open"); rendrePanier(); return; }
+  if (t.closest("#closeCart") || t.closest("#closeMenu") || t.id === "veil") {
+    document.body.classList.remove("cart-open", "menu-open"); return;
+  }
+  if (t.closest("#themeBtn")) { appliquerTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); return; }
   if (t.id === "orderBtn" && lignes().length) {
-    let m2 = "Bonjour " + BRAND + ", je souhaite commander :\n\n";
-    lignes().forEach((l, i) => { m2 += (i+1) + ") " + l.p.nom + " × " + l.q + " — " + money(l.p.prix * l.q) + "\n"; });
-    m2 += "\nTotal : " + money(total()) + "\n\nMerci de me confirmer la livraison (commune et adresse).";
-    window.open(wa(m2), "_blank");
+    let m = "Bonjour " + BRAND + ", je souhaite commander :\n\n";
+    lignes().forEach((l, i) => { m += (i+1) + ") " + l.p.nom + " × " + l.q + " — " + money(l.p.prix * l.q) + "\n"; });
+    m += "\nTotal : " + money(total()) + "\n\nMerci de me confirmer la livraison (commune et adresse).";
+    window.open(wa(m), "_blank");
   }
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape") document.body.classList.remove("cart", "menu"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.body.classList.remove("cart-open", "menu-open"); });
+$("#search").addEventListener("input", rendreGrille);
+const hero = $(".hero");
+hero.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; clearInterval(timer); }, {passive:true});
+hero.addEventListener("touchend", e => {
+  if (x0 === null) return;
+  const d = e.changedTouches[0].clientX - x0;
+  if (Math.abs(d) > 40) aller(slide + (d < 0 ? 1 : -1));
+  x0 = null; demarrer();
+});
 
-/* Démarrage */
+/* ---- Démarrage ---- */
 document.title = BRAND + " — Sacs et accessoires";
-document.querySelector(".logo").textContent = BRAND;
-$("#wa").href = wa("Bonjour " + BRAND + ", j'ai une question.");
-rendreGrille(); maj();
+$(".logo").textContent = BRAND;
+$("#help").href = wa("Bonjour " + BRAND + ", j'ai une question.");
+$("#contactWa").href = wa("Bonjour " + BRAND + ", j'ai une question.");
+let theme = "light";
+try { theme = localStorage.getItem("theme_coach") || "light"; } catch(e) {}
+appliquerTheme(theme);
+construireBanniere();
+rendreGrille();
+maj();
