@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Administration — Coach Boutique</title>
+<style>
+:root{--ink:#111;--gold:#B8893B;--line:#E4DED3;--bg:#F7F4EF}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 16px;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+h1{font-size:1.1rem;margin:0}
+main{max-width:720px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid var(--line);padding:16px;margin-bottom:18px}
+h2{margin:0 0 10px;font-size:1.05rem}
+label{display:block;margin:10px 0 3px;font-weight:600}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);background:#fff;font:inherit}
+input[type=checkbox]{width:auto;margin-right:8px}
+.chk{display:flex;align-items:center;font-weight:600;margin-top:10px}
+button{border:0;padding:11px 16px;font-weight:600;cursor:pointer;background:var(--ink);color:#fff;font:inherit}
+button.sec{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+button.del{background:#8a1c1c}
+button:disabled{opacity:.6}
+#prev{width:120px;height:120px;object-fit:cover;margin-top:8px;background:var(--line)}
+.item{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item img{width:64px;height:64px;object-fit:cover;background:var(--line)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.acts button{padding:7px 12px;font-size:.9rem}
+.msg{margin-top:10px;font-weight:600}.ok{color:#1b7a3d}.err{color:#b00020}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>Coach Boutique — Administration</h1><button class="sec" id="out" hidden>Déconnexion</button></header>
+<main>
+
+<section id="login">
+  <h2>Connexion</h2>
+  <p>Saisissez votre email. Vous recevrez un lien de connexion : ouvrez-le sur ce téléphone.</p>
+  <form id="fl">
+    <label>Email<input id="em" type="email" autocomplete="username" required></label>
+    <p><button type="submit">Recevoir le lien de connexion</button></p>
+    <div class="msg" id="ml"></div>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <section>
+    <h2 id="titreForm">Ajouter un article</h2>
+    <form id="fp">
+      <label>Photo<input id="photo" type="file" accept="image/*"></label>
+      <img id="prev" alt="" hidden>
+      <label>Nom de l’article<input id="nom" required></label>
+      <label>Prix (FCFA)<input id="prix" type="number" min="0" inputmode="numeric" required></label>
+      <label>Catégorie<select id="cat"><option value="sacs">Sacs</option><option value="accessoires">Accessoires</option></select></label>
+      <label>Couleurs (séparées par des virgules)<input id="couleurs" placeholder="Noir, Brun"></label>
+      <label>Description<textarea id="desc" rows="3"></textarea></label>
+      <label class="chk"><input id="pop" type="checkbox"> Meilleure vente</label>
+      <label class="chk"><input id="epuise" type="checkbox"> Épuisé</label>
+      <p><button type="submit" id="bsave">Publier</button> <button type="button" class="sec" id="cancel" hidden>Annuler</button></p>
+      <div class="msg" id="mp"></div>
+    </form>
+  </section>
+
+  <section>
+    <h2>Mes articles (<span id="nb">0</span>)</h2>
+    <div id="liste">Chargement…</div>
+  </section>
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+<script src="admin.js"></script>
+</body>
+                                                       </html>
