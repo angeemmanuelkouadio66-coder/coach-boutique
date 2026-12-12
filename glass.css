@@ -1,3 +1,4 @@
+*{-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0;z-index:-1;
 background:radial-gradient(circle at 15% 10%,#f3e6d0 0,transparent 45%),radial-gradient(circle at 90% 40%,#e9d3b0 0,transparent 40%),radial-gradient(circle at 20% 90%,#dcc3a0 0,transparent 45%),#F7F4EF}
 [data-theme="dark"] body::before{background:radial-gradient(circle at 15% 10%,#2a2a2a 0,transparent 45%),radial-gradient(circle at 90% 40%,#3a2f1f 0,transparent 40%),#0E0E0E}
