@@ -1,36 +1,30 @@
 
-/* ===== RÉGLAGES : à modifier ici ===== */
+/* ===== RÉGLAGES ===== */
 const BRAND = "Coach Boutique";
 const WHATSAPP = "225XXXXXXXXXX"; // numéro avec indicatif, sans + ni espaces
-const SITE = "https://angeemmanuelkouadio66-coder.github.io/coach-boutique/";
-
-const PRODUITS = [
-  {id:"sac-1", nom:"Sac cabas cuir", prix:85000, cat:"sacs", couleurs:"Noir, Brun", photo:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=800"},
-  {id:"sac-2", nom:"Petit sac bandoulière", prix:55000, cat:"sacs", couleurs:"Beige, Noir", photo:"https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=800"},
-  {id:"acc-1", nom:"Ceinture cuir", prix:25000, cat:"accessoires", couleurs:"Noir, Marron", photo:"https://images.unsplash.com/photo-1624222247344-550fb60583dc?w=800"},
-  {id:"acc-2", nom:"Porte-cartes", prix:15000, cat:"accessoires", couleurs:"Noir, Brun", photo:"https://images.unsplash.com/photo-1627123424574-724758594e93?w=800"}
-];
+const SUPABASE_URL = "https://mgenihlkowqejdjhougk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_MmKacjnZONNJ6Nub0Fjmnw_MYH_qzG3";
 
 const SLIDES = [
   {kick:"Nouvelle collection", titre:"Élégance au quotidien", texte:"Des sacs et accessoires choisis avec soin.", btn:"Découvrir", lien:"#collection", photo:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=1600"},
-  {kick:"Accessoires", titre:"Les détails qui comptent", texte:"Ceintures et porte-cartes en cuir.", btn:"Voir les accessoires", lien:"#accessoires", photo:"https://images.unsplash.com/photo-1624222247344-550fb60583dc?w=1600"},
+  {kick:"Accessoires", titre:"Les détails qui comptent", texte:"Ceintures et porte-cartes en cuir.", btn:"Voir les accessoires", lien:"#collection", photo:"https://images.unsplash.com/photo-1624222247344-550fb60583dc?w=1600"},
   {kick:"Livraison", titre:"Commande simple", texte:"Livraison à Abidjan, commande sur WhatsApp.", btn:"Comment commander", lien:"#contact", photo:"https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=1600"}
 ];
-/* ==================================== */
+/* ==================== */
 
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
-const money = n => n.toLocaleString("fr-FR") + " FCFA";
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => Number(n).toLocaleString("fr-FR") + " FCFA";
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const wa = txt => "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(txt);
 
-let cat = "tous", cart = {}, slide = 0, timer, x0 = null;
+let PRODUITS = [], cat = "tous", cart = {}, slide = 0, timer, x0 = null;
 try { cart = JSON.parse(localStorage.getItem("cart_coach") || "{}"); } catch(e) {}
 const save = () => { try { localStorage.setItem("cart_coach", JSON.stringify(cart)); } catch(e) {} };
 const lignes = () => Object.keys(cart).map(id => ({p: PRODUITS.find(x => x.id === id), q: cart[id]})).filter(l => l.p);
 const total = () => lignes().reduce((s, l) => s + l.p.prix * l.q, 0);
 
-/* ---- Thème clair / sombre ---- */
+/* ---- Thème ---- */
 function appliquerTheme(t){
   if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
   else document.documentElement.removeAttribute("data-theme");
@@ -42,8 +36,7 @@ function appliquerTheme(t){
 function construireBanniere(){
   $("#slides").innerHTML = SLIDES.map(s => `<div class="slide"><img src="${esc(s.photo)}" alt=""><div class="txt"><div class="kick">${esc(s.kick)}</div><h2>${esc(s.titre)}</h2><p>${esc(s.texte)}</p><a class="btn" href="${esc(s.lien)}">${esc(s.btn)}</a></div></div>`).join("");
   $("#dots").innerHTML = SLIDES.map((_, i) => `<button aria-label="Image ${i+1}"></button>`).join("");
-  aller(0);
-  demarrer();
+  aller(0); demarrer();
 }
 function aller(i){
   slide = (i + SLIDES.length) % SLIDES.length;
@@ -52,17 +45,42 @@ function aller(i){
 }
 function demarrer(){ clearInterval(timer); timer = setInterval(() => aller(slide + 1), 5000); }
 
-/* ---- Produits ---- */
+/* ---- Produits depuis la base ---- */
+async function chargerProduits(){
+  $("#grid").innerHTML = '<p class="empty">Chargement…</p>';
+  try {
+    const r = await fetch(SUPABASE_URL + "/rest/v1/produits?select=*&order=created_at.desc", {
+      headers: {apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY}
+    });
+    if (!r.ok) throw new Error("base");
+    PRODUITS = (await r.json()).map(o => ({
+      id: o.id, nom: o.nom, prix: o.prix, cat: o.categorie, photo: o.photo || "",
+      couleurs: o.couleurs || "", description: o.description || "",
+      populaire: !!o.populaire, epuise: !!o.epuise
+    }));
+  } catch(e) {
+    PRODUITS = [];
+    toast("Connexion impossible, réessayez.");
+  }
+  rendreGrille(); maj();
+}
+
 function carte(p){
   return `<article class="card"><div class="pic"><img src="${esc(p.photo)}" alt="${esc(p.nom)}" loading="lazy"></div>`
    + `<h3>${esc(p.nom)}</h3><div class="price">${money(p.prix)}</div>`
-   + `<div class="meta">Couleurs : ${esc(p.couleurs)}</div>`
-   + `<button class="add" data-id="${esc(p.id)}">Ajouter au panier</button></article>`;
+   + (p.couleurs ? `<div class="meta">Couleurs : ${esc(p.couleurs)}</div>` : "")
+   + (p.epuise
+      ? `<button class="add" disabled>Épuisé</button>`
+      : `<button class="add" data-id="${esc(p.id)}">Ajouter au panier</button>`)
+   + `</article>`;
 }
 function rendreGrille(){
   const q = $("#search").value.trim().toLowerCase();
   const L = PRODUITS.filter(p => (cat === "tous" || p.cat === cat) && p.nom.toLowerCase().includes(q));
-  $("#grid").innerHTML = L.length ? L.map(carte).join("") : '<p class="empty">Aucun article trouvé.</p>';
+  $("#grid").innerHTML = L.length ? L.map(carte).join("") : '<p class="empty">Aucun article pour le moment.</p>';
+  const best = PRODUITS.filter(p => p.populaire);
+  $("#bestBox").hidden = !(cat === "tous" && !q && best.length);
+  $("#best").innerHTML = best.map(carte).join("");
 }
 function setCat(c){
   cat = c;
@@ -81,8 +99,7 @@ function rendrePanier(){
   $("#orderBtn").disabled = !L.length;
 }
 function maj(){
-  const n = lignes().reduce((s, l) => s + l.q, 0);
-  $("#count").textContent = n;
+  $("#count").textContent = lignes().reduce((s, l) => s + l.q, 0);
   rendrePanier();
 }
 function toast(t){
@@ -110,8 +127,7 @@ document.addEventListener("click", e => {
   const lien = t.closest("#menu a");
   if (lien) {
     document.body.classList.remove("menu-open");
-    const c = lien.dataset.cat;
-    if (c) setCat(c);
+    if (lien.dataset.cat) setCat(lien.dataset.cat);
     return;
   }
   if (t.closest("#menuBtn")) { document.body.classList.add("menu-open"); return; }
@@ -140,12 +156,11 @@ hero.addEventListener("touchend", e => {
 
 /* ---- Démarrage ---- */
 document.title = BRAND + " — Sacs et accessoires";
-$(".logo").textContent = BRAND;
+$(".logo").textContent = "COACH";
 $("#help").href = wa("Bonjour " + BRAND + ", j'ai une question.");
 $("#contactWa").href = wa("Bonjour " + BRAND + ", j'ai une question.");
 let theme = "light";
 try { theme = localStorage.getItem("theme_coach") || "light"; } catch(e) {}
 appliquerTheme(theme);
 construireBanniere();
-rendreGrille();
-maj();
+chargerProduits();
