@@ -1,6 +1,7 @@
 
 /* ===== RÉGLAGES ===== */
 const BRAND = "Coach Boutique";
+const ADRESSE = "Yopougon, Rue Princesse Sinecool, Abidjan";
 const WHATSAPP = "2250554704771"; // numéro avec indicatif, sans + ni espaces
 const SUPABASE_URL = "https://mgenihlkowqejdjhougk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_MmKacjnZONNJ6Nub0Fjmnw_MYH_qzG3";
@@ -190,21 +191,19 @@ hero.addEventListener("touchend", e => {
 
 /* ---- Démarrage ---- */
 (function(){
-  /* Chargement au centre de l'écran */
   const ld = document.createElement("div");
   ld.id = "loader";
   document.body.appendChild(ld);
-
-  /* Barre de recherche juste sous l'en-tête */
   const sbar = document.createElement("div");
   sbar.id = "sbar";
   sbar.appendChild($("#search"));
-  const header = $(".top");
-  header.insertAdjacentElement("afterend", sbar);
+  $(".top").insertAdjacentElement("afterend", sbar);
 })();
 
 document.title = BRAND + " — Sacs et accessoires";
 $(".logo").textContent = "COACH";
+$("#adresse") && ($("#adresse").textContent = ADRESSE);
+$$(".adresse-texte").forEach(el => el.textContent = ADRESSE);
 $("#help").href = wa("Bonjour " + BRAND + ", j'ai une question.");
 $("#contactWa").href = wa("Bonjour " + BRAND + ", j'ai une question.");
 let theme = "light";
