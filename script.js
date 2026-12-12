@@ -5,12 +5,27 @@ const WHATSAPP = "2250554704771"; // numéro avec indicatif, sans + ni espaces
 const SUPABASE_URL = "https://mgenihlkowqejdjhougk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_MmKacjnZONNJ6Nub0Fjmnw_MYH_qzG3";
 
-const SLIDES = [
+/* Bannière de secours (utilisée tant qu'il n'y a aucun article publié) */
+const SLIDES_SECOURS = [
   {kick:"Nouvelle collection", titre:"Élégance au quotidien", texte:"Des sacs et accessoires choisis avec soin.", btn:"Découvrir", lien:"#collection", photo:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=1600"},
-  {kick:"Accessoires", titre:"Les détails qui comptent", texte:"Ceintures et porte-cartes en cuir.", btn:"Voir les accessoires", lien:"#collection", photo:"https://images.unsplash.com/photo-1624222247344-550fb60583dc?w=1600"},
   {kick:"Livraison", titre:"Commande simple", texte:"Livraison à Abidjan, commande sur WhatsApp.", btn:"Comment commander", lien:"#contact", photo:"https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=1600"}
 ];
 /* ==================== */
+
+/* ---- Styles ajoutés (chargement et barre de recherche) ---- */
+(function(){
+  const st = document.createElement("style");
+  st.textContent =
+    "#loader{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#F7F4EF;z-index:60;transition:opacity .4s}" +
+    "[data-theme='dark'] #loader{background:#0E0E0E}" +
+    "#loader.off{opacity:0;pointer-events:none}" +
+    "#loader:after{content:'';width:44px;height:44px;border:3px solid rgba(17,17,17,.15);border-top-color:#111;border-radius:50%;animation:spin .8s linear infinite}" +
+    "[data-theme='dark'] #loader:after{border-color:rgba(255,255,255,.15);border-top-color:#F7F4EF}" +
+    "@keyframes spin{to{transform:rotate(360deg)}}" +
+    "#sbar{padding:12px 16px 4px;max-width:1100px;margin:0 auto}" +
+    "#sbar .search{margin-bottom:0}";
+  document.head.appendChild(st);
+})();
 
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
@@ -18,7 +33,7 @@ const money = n => Number(n).toLocaleString("fr-FR") + " FCFA";
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const wa = txt => "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(txt);
 
-let PRODUITS = [], cat = "tous", cart = {}, slide = 0, timer, x0 = null;
+let PRODUITS = [], SLIDES = SLIDES_SECOURS, cat = "tous", cart = {}, slide = 0, timer, x0 = null;
 try { cart = JSON.parse(localStorage.getItem("cart_coach") || "{}"); } catch(e) {}
 const save = () => { try { localStorage.setItem("cart_coach", JSON.stringify(cart)); } catch(e) {} };
 const lignes = () => Object.keys(cart).map(id => ({p: PRODUITS.find(x => x.id === id), q: cart[id]})).filter(l => l.p);
@@ -32,7 +47,21 @@ function appliquerTheme(t){
   try { localStorage.setItem("theme_coach", t); } catch(e) {}
 }
 
-/* ---- Bannière ---- */
+/* ---- Bannière : photos des articles publiés ---- */
+function slidesDesProduits(){
+  return PRODUITS
+    .filter(p => p.photo)
+    .sort((a, b) => (b.populaire ? 1 : 0) - (a.populaire ? 1 : 0))
+    .slice(0, 5)
+    .map(p => ({
+      kick: p.populaire ? "Meilleure vente" : "Nouveauté",
+      titre: p.nom,
+      texte: money(p.prix) + (p.couleurs ? " · " + p.couleurs : ""),
+      btn: "Voir l'article",
+      lien: "#collection",
+      photo: p.photo
+    }));
+}
 function construireBanniere(){
   $("#slides").innerHTML = SLIDES.map(s => `<div class="slide"><img src="${esc(s.photo)}" alt=""><div class="txt"><div class="kick">${esc(s.kick)}</div><h2>${esc(s.titre)}</h2><p>${esc(s.texte)}</p><a class="btn" href="${esc(s.lien)}">${esc(s.btn)}</a></div></div>`).join("");
   $("#dots").innerHTML = SLIDES.map((_, i) => `<button aria-label="Image ${i+1}"></button>`).join("");
@@ -47,7 +76,7 @@ function demarrer(){ clearInterval(timer); timer = setInterval(() => aller(slide
 
 /* ---- Produits depuis la base ---- */
 async function chargerProduits(){
-  $("#grid").innerHTML = '<p class="empty">Chargement…</p>';
+  $("#grid").innerHTML = "";
   try {
     const r = await fetch(SUPABASE_URL + "/rest/v1/produits?select=*&order=created_at.desc", {
       headers: {apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY}
@@ -62,7 +91,11 @@ async function chargerProduits(){
     PRODUITS = [];
     toast("Connexion impossible, réessayez.");
   }
+  const s = slidesDesProduits();
+  SLIDES = s.length ? s : SLIDES_SECOURS;
+  construireBanniere();
   rendreGrille(); maj();
+  $("#loader").classList.add("off");
 }
 
 function carte(p){
@@ -145,6 +178,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") document.body.classList.remove("cart-open", "menu-open"); });
 $("#search").addEventListener("input", rendreGrille);
+
 const hero = $(".hero");
 hero.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; clearInterval(timer); }, {passive:true});
 hero.addEventListener("touchend", e => {
@@ -155,6 +189,20 @@ hero.addEventListener("touchend", e => {
 });
 
 /* ---- Démarrage ---- */
+(function(){
+  /* Chargement au centre de l'écran */
+  const ld = document.createElement("div");
+  ld.id = "loader";
+  document.body.appendChild(ld);
+
+  /* Barre de recherche juste sous l'en-tête */
+  const sbar = document.createElement("div");
+  sbar.id = "sbar";
+  sbar.appendChild($("#search"));
+  const header = $(".top");
+  header.insertAdjacentElement("afterend", sbar);
+})();
+
 document.title = BRAND + " — Sacs et accessoires";
 $(".logo").textContent = "COACH";
 $("#help").href = wa("Bonjour " + BRAND + ", j'ai une question.");
