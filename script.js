@@ -1,7 +1,7 @@
 
 /* ===== RÉGLAGES ===== */
 const BRAND = "Coach Boutique";
-const WHATSAPP = "225XXXXXXXXXX"; // numéro avec indicatif, sans + ni espaces
+const WHATSAPP = "2250554704771"; // numéro avec indicatif, sans + ni espaces
 const SUPABASE_URL = "https://mgenihlkowqejdjhougk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_MmKacjnZONNJ6Nub0Fjmnw_MYH_qzG3";
 
