@@ -6,14 +6,13 @@ const WHATSAPP = "2250554704771"; // numéro avec indicatif, sans + ni espaces
 const SUPABASE_URL = "https://mgenihlkowqejdjhougk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_MmKacjnZONNJ6Nub0Fjmnw_MYH_qzG3";
 
-/* Bannière de secours (utilisée tant qu'il n'y a aucun article publié) */
 const SLIDES_SECOURS = [
   {kick:"Nouvelle collection", titre:"Élégance au quotidien", texte:"Des sacs et accessoires choisis avec soin.", btn:"Découvrir", lien:"#collection", photo:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=1600"},
   {kick:"Livraison", titre:"Commande simple", texte:"Livraison à Abidjan, commande sur WhatsApp.", btn:"Comment commander", lien:"#contact", photo:"https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=1600"}
 ];
 /* ==================== */
 
-/* ---- Styles ajoutés (chargement et barre de recherche) ---- */
+/* ---- Styles ajoutés ---- */
 (function(){
   const st = document.createElement("style");
   st.textContent =
@@ -24,7 +23,13 @@ const SLIDES_SECOURS = [
     "[data-theme='dark'] #loader:after{border-color:rgba(255,255,255,.15);border-top-color:#F7F4EF}" +
     "@keyframes spin{to{transform:rotate(360deg)}}" +
     "#sbar{padding:12px 16px 4px;max-width:1100px;margin:0 auto}" +
-    "#sbar .search{margin-bottom:0}";
+    "#sbar .search{margin-bottom:0}" +
+    /* Supprime la sélection bleue au toucher */
+    "button,a,.chip,.add,.iconbtn,.cartbtn,.card,.hero{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}" +
+    "::selection{background:transparent}" +
+    /* Confettis de fête */
+    ".confetti{position:fixed;top:-20px;z-index:80;pointer-events:none;animation:tombe linear forwards}" +
+    "@keyframes tombe{to{transform:translateY(110vh) rotate(720deg);opacity:0}}";
   document.head.appendChild(st);
 })();
 
@@ -33,6 +38,30 @@ const $$ = s => document.querySelectorAll(s);
 const money = n => Number(n).toLocaleString("fr-FR") + " FCFA";
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const wa = txt => "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(txt);
+
+/* ---- Vibration ---- */
+function vibrer(motif){
+  if (navigator.vibrate) navigator.vibrate(motif);
+}
+
+/* ---- Fête : confettis et message ---- */
+function fete(){
+  const couleurs = ["#B8893B","#F4D27A","#111111","#D4A855","#FFFFFF"];
+  for (let i = 0; i < 70; i++){
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.width = (6 + Math.random() * 8) + "px";
+    c.style.height = (10 + Math.random() * 10) + "px";
+    c.style.background = couleurs[i % couleurs.length];
+    c.style.borderRadius = Math.random() > .5 ? "50%" : "2px";
+    c.style.animationDuration = (1.8 + Math.random() * 1.8) + "s";
+    c.style.animationDelay = (Math.random() * .5) + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4200);
+  }
+  toast("Commande lancée 🎉");
+}
 
 let PRODUITS = [], SLIDES = SLIDES_SECOURS, cat = "tous", cart = {}, slide = 0, timer, x0 = null;
 try { cart = JSON.parse(localStorage.getItem("cart_coach") || "{}"); } catch(e) {}
@@ -48,7 +77,7 @@ function appliquerTheme(t){
   try { localStorage.setItem("theme_coach", t); } catch(e) {}
 }
 
-/* ---- Bannière : photos des articles publiés ---- */
+/* ---- Bannière ---- */
 function slidesDesProduits(){
   return PRODUITS
     .filter(p => p.photo)
@@ -138,7 +167,7 @@ function maj(){
 }
 function toast(t){
   const e = $("#toast"); e.textContent = t; e.classList.add("show");
-  clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), 1500);
+  clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), 1800);
 }
 
 /* ---- Événements ---- */
@@ -146,35 +175,40 @@ document.addEventListener("click", e => {
   const t = e.target;
   const add = t.closest(".add[data-id]");
   if (add) {
+    vibrer(30);
     cart[add.dataset.id] = (cart[add.dataset.id] || 0) + 1; save(); maj(); toast("Ajouté au panier ✓");
     const b = $("#cartBtn"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
     return;
   }
   const d = t.closest("[data-d]");
-  if (d) { const id = d.dataset.id; cart[id] = (cart[id] || 0) + Number(d.dataset.d); if (cart[id] <= 0) delete cart[id]; save(); maj(); return; }
+  if (d) { vibrer(20); const id = d.dataset.id; cart[id] = (cart[id] || 0) + Number(d.dataset.d); if (cart[id] <= 0) delete cart[id]; save(); maj(); return; }
   const chip = t.closest(".chip");
-  if (chip) { setCat(chip.dataset.cat); return; }
+  if (chip) { vibrer(15); setCat(chip.dataset.cat); return; }
   const dot = t.closest("#dots button");
-  if (dot) { aller([...$$("#dots button")].indexOf(dot)); demarrer(); return; }
-  if (t.closest(".arrow.l")) { aller(slide - 1); demarrer(); return; }
-  if (t.closest(".arrow.r")) { aller(slide + 1); demarrer(); return; }
+  if (dot) { vibrer(10); aller([...$$("#dots button")].indexOf(dot)); demarrer(); return; }
+  if (t.closest(".arrow.l")) { vibrer(10); aller(slide - 1); demarrer(); return; }
+  if (t.closest(".arrow.r")) { vibrer(10); aller(slide + 1); demarrer(); return; }
   const lien = t.closest("#menu a");
   if (lien) {
+    vibrer(15);
     document.body.classList.remove("menu-open");
     if (lien.dataset.cat) setCat(lien.dataset.cat);
     return;
   }
-  if (t.closest("#menuBtn")) { document.body.classList.add("menu-open"); return; }
-  if (t.closest("#cartBtn")) { document.body.classList.add("cart-open"); rendrePanier(); return; }
+  if (t.closest("#menuBtn")) { vibrer(15); document.body.classList.add("menu-open"); return; }
+  if (t.closest("#cartBtn")) { vibrer(15); document.body.classList.add("cart-open"); rendrePanier(); return; }
   if (t.closest("#closeCart") || t.closest("#closeMenu") || t.id === "veil") {
     document.body.classList.remove("cart-open", "menu-open"); return;
   }
-  if (t.closest("#themeBtn")) { appliquerTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); return; }
+  if (t.closest("#themeBtn")) { vibrer(15); appliquerTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); return; }
   if (t.id === "orderBtn" && lignes().length) {
+    /* Vibration de 2 secondes et fête */
+    vibrer(2000);
+    fete();
     let m = "Bonjour " + BRAND + ", je souhaite commander :\n\n";
     lignes().forEach((l, i) => { m += (i+1) + ") " + l.p.nom + " × " + l.q + " — " + money(l.p.prix * l.q) + "\n"; });
     m += "\nTotal : " + money(total()) + "\n\nMerci de me confirmer la livraison (commune et adresse).";
-    window.open(wa(m), "_blank");
+    setTimeout(() => window.open(wa(m), "_blank"), 900);
   }
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") document.body.classList.remove("cart-open", "menu-open"); });
@@ -202,7 +236,6 @@ hero.addEventListener("touchend", e => {
 
 document.title = BRAND + " — Sacs et accessoires";
 $(".logo").textContent = "COACH";
-$("#adresse") && ($("#adresse").textContent = ADRESSE);
 $$(".adresse-texte").forEach(el => el.textContent = ADRESSE);
 $("#help").href = wa("Bonjour " + BRAND + ", j'ai une question.");
 $("#contactWa").href = wa("Bonjour " + BRAND + ", j'ai une question.");
