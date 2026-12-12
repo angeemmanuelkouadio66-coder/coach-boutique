@@ -1,12 +1,14 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coach Boutique — Sacs et accessoires</title>
-<meta name="description" content="Coach Boutique : sacs et accessoires. Commandez facilement sur WhatsApp.">
+<meta name="description" content="Coach Boutique à Yopougon : sacs et accessoires. Commandez facilement sur WhatsApp.">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="glass.css">
 </head>
 <body>
 
@@ -21,7 +23,7 @@
     <span class="logo">COACH</span>
     <button id="closeMenu" class="iconbtn" aria-label="Fermer">✕</button>
   </div>
-  <a href="#collection">Accueil</a>
+  <a href="#top">Accueil</a>
   <div class="sub">Collections</div>
   <a href="#collection" data-cat="tous">Tous les produits</a>
   <a href="#collection" data-cat="sacs">Sacs</a>
@@ -50,7 +52,7 @@
   <div><b>Livraison</b>À Abidjan, par commune</div>
   <div><b>Commande</b>Simple, sur WhatsApp</div>
   <div><b>Conseil</b>Une question ? On répond</div>
-  <div><b>Boutique</b>Cocody Angré 22e</div>
+  <div><b>Boutique</b><span class="adresse-texte">Yopougon</span></div>
 </section>
 
 <main id="collection" class="shop">
@@ -62,12 +64,17 @@
     <button class="chip" data-cat="sacs">Sacs</button>
     <button class="chip" data-cat="accessoires">Accessoires</button>
   </div>
+  <section id="bestBox" hidden>
+    <h2 class="sect">Meilleures ventes</h2>
+    <div id="best" class="grid"></div>
+  </section>
+  <h2 class="sect" style="margin-top:30px">Tous les articles</h2>
   <div id="grid" class="grid"></div>
 </main>
 
 <section id="contact" class="contact">
   <h2 class="sect">Nous trouver</h2>
-  <p>Cocody Angré 22e, Abidjan</p>
+  <p class="adresse-texte">Yopougon</p>
   <p>Commandez facilement sur WhatsApp, avec livraison par commune.</p>
   <a id="contactWa" class="btn" href="#" target="_blank" rel="noopener">Nous écrire sur WhatsApp</a>
 </section>
@@ -91,5 +98,4 @@
 
 <script src="script.js"></script>
 </body>
-  <link rel="stylesheet" href="glass.css">
 </html>
