@@ -23,3 +23,9 @@ background:radial-gradient(circle at 15% 10%,#f3e6d0 0,transparent 45%),radial-g
 .dots button{background:rgba(255,255,255,.45)}
 .drawer .full{border-radius:999px;background:rgba(17,17,17,.88)!important;color:#F7F4EF!important}
 #toast{background:rgba(17,17,17,.8)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+
+/* Effet au toucher : le bouton se réduit et un flash doré apparaît */
+button,a.btn,.help,.chip,.iconbtn,.cartbtn,.hero .arrow{transition:transform .12s ease,box-shadow .2s ease,background .2s ease}
+button:active,a.btn:active,.help:active,.chip:active,.iconbtn:active,.cartbtn:active,.hero .arrow:active{transform:scale(.94)}
+button:active,a.btn:active,.help:active,.chip:active,.iconbtn:active,.cartbtn:active{box-shadow:0 0 0 3px rgba(184,137,59,.45),0 0 18px rgba(184,137,59,.55)}
+.card .add:active{box-shadow:0 0 0 3px rgba(184,137,59,.5),0 0 22px rgba(184,137,59,.6)}
